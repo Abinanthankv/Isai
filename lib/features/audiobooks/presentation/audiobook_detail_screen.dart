@@ -283,10 +283,6 @@ class AudiobookDetailScreen extends ConsumerWidget {
                                  }
                                }
                                
-                                ref.invalidate(bookChaptersProvider(displayBook.id));
-                                ref.invalidate(bookDetailsProvider(displayBook.id));
-                                ref.invalidate(bookChapterProgressProvider(displayBook.id));
-                                
                                 try {
                                   final freshChapters = await repo.getBookChapters(displayBook.id, forceParse: true);
                                   print('[RefreshChapters] Scanned chapters count: ${freshChapters.length}');
@@ -316,6 +312,8 @@ class AudiobookDetailScreen extends ConsumerWidget {
                                    }
                                    if (!context.mounted) return;
                                    ref.invalidate(bookChaptersProvider(displayBook.id));
+                                   ref.invalidate(bookDetailsProvider(displayBook.id));
+                                   ref.invalidate(bookChapterProgressProvider(displayBook.id));
                                    print('[RefreshChapters] Successfully regenerated metadata.json and invalidated provider');
                                 } catch (e) {
                                   print('[RefreshChapters] Error rebuilding chapters: $e');
