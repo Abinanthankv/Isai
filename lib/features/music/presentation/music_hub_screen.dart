@@ -10,6 +10,7 @@ import 'discovery_screen.dart';
 import 'for_you_screen.dart';
 import '../../player/presentation/mini_player.dart';
 import '../../../core/theme/theme_extensions.dart';
+import '../../../core/utils/responsive.dart';
 import 'package:isai/core/updater/app_updater.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' show GlassCard, LiquidRoundedSuperellipse, LiquidGlassSettings;
 import 'package:permission_handler/permission_handler.dart';
@@ -54,7 +55,7 @@ class _MusicHubScreenState extends ConsumerState<MusicHubScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isWide = MediaQuery.of(context).size.width >= 700;
+    final isWide = Responsive.isWide(context);
 
     final pages = const [
       DiscoveryScreen(),

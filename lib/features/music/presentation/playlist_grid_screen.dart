@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../data/music_models.dart';
 import 'playlists_screen.dart';
 import 'package:isai/core/theme/apple_music_theme.dart';
+import 'package:isai/core/utils/responsive.dart';
 
 class PlaylistGridScreen extends StatefulWidget {
   final String title;
@@ -125,13 +126,14 @@ class _PlaylistGridScreenState extends State<PlaylistGridScreen> {
                 : LayoutBuilder(
                     builder: (context, constraints) {
                       final maxWidth = constraints.maxWidth;
-                      final crossAxisCount = maxWidth > 900 ? 4 : maxWidth > 600 ? 3 : 2;
-                      final cardWidth = (maxWidth - (16 * 2) - (16.0 * (crossAxisCount - 1))) / crossAxisCount;
+                      final padding = Responsive.horizontalPadding(context);
+                      final crossAxisCount = Responsive.gridCrossAxisCountForWidth(maxWidth);
+                      final cardWidth = (maxWidth - (padding * 2) - (16.0 * (crossAxisCount - 1))) / crossAxisCount;
                       final cardHeight = cardWidth;
                       final aspectRatio = cardWidth / (cardHeight + 50);
 
                       return GridView.builder(
-                        padding: const EdgeInsets.all(16),
+                        padding: EdgeInsets.all(padding),
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: crossAxisCount,
                           mainAxisSpacing: 16,

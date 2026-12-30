@@ -22,6 +22,7 @@ import 'features/player/presentation/mini_player.dart';
 import 'features/player/presentation/player_providers.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'core/services/share_handler_service.dart';
+import 'core/utils/responsive.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' show LiquidGlassWidgets;
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'dart:async';
@@ -140,6 +141,15 @@ class MyApp extends ConsumerWidget {
           themeMode: themeMode,
           themeAnimationDuration: const Duration(milliseconds: 400),
           themeAnimationCurve: Curves.easeInOut,
+          builder: (context, child) {
+            final mq = MediaQuery.of(context);
+            return MediaQuery(
+              data: mq.copyWith(
+                textScaler: Responsive.clampedTextScaler(context),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
           home: const AppGate(),
         );
       },
