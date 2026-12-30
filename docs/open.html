@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open in Isai</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #2e1065, #09090b 65%);
+      color: #f4f4f5;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(24, 24, 27, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    p {
+      margin: 0 0 22px;
+      font-size: 14px;
+      color: #a1a1aa;
+      line-height: 1.5;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .primary {
+      background: #8b5cf6;
+      color: #ffffff;
+    }
+    .secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e4e4e7;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="title">Opening in Isai…</h1>
+    <p id="subtitle">If Isai didn't open automatically, tap the button below or download the latest release.</p>
+    <a id="openBtn" class="btn primary" href="isai://">Open in Isai</a>
+    <a class="btn secondary" href="https://github.com/Abinanthankv/Isai/releases/latest">Download Isai</a>
+  </div>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const type = params.get('type') === 'album' ? 'album' : 'artist';
+      const name = (params.get('name') || '').trim();
+      const artist = (params.get('artist') || '').trim();
+      const artwork = (params.get('artwork') || '').trim();
+
+      const targetParams = new URLSearchParams();
+      if (name) targetParams.set('name', name);
+      if (type === 'album' && artist) targetParams.set('artist', artist);
+      if (type === 'album' && artwork) targetParams.set('artwork', artwork);
+
+      const deepLink = 'isai://' + type + (targetParams.toString() ? '?' + targetParams.toString() : '');
+      const openBtn = document.getElementById('openBtn');
+      openBtn.href = deepLink;
+
+      if (name) {
+        document.getElementById('title').textContent = name;
+        document.getElementById('subtitle').textContent =
+          type === 'album'
+            ? (artist ? artist + ' · Opening album in Isai…' : 'Opening album in Isai…')
+            : 'Opening artist in Isai…';
+        document.title = name + ' · Isai';
+      }
+
+      // Attempt immediate redirect into the Isai app
+      window.location.href = deepLink;
+    })();
+  </script>
+</body>
+</html>

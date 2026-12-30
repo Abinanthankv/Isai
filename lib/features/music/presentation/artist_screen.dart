@@ -245,13 +245,15 @@ class _ArtistScreenState extends ConsumerState<ArtistScreen> {
 
   void _shareArtist(BuildContext context) {
     AppHaptics.light(context);
-    final deepLink = Uri(
-      scheme: 'isai',
-      host: 'artist',
-      queryParameters: {'name': widget.artistName},
+    final deepLink = Uri.https(
+      'abinanthankv.github.io',
+      '/Isai/open.html',
+      {
+        'type': 'artist',
+        'name': widget.artistName,
+      },
     );
-    final text = 'Check out ${widget.artistName} on Isai!\n$deepLink';
-    Clipboard.setData(ClipboardData(text: text));
+    Clipboard.setData(ClipboardData(text: deepLink.toString()));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Copied "${widget.artistName}" link to clipboard'),
