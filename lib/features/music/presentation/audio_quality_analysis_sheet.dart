@@ -826,11 +826,17 @@ class _AudioQualityAnalysisSheetState extends State<AudioQualityAnalysisSheet>
         final isBluetooth = info.outputType == AudioOutputType.bluetooth;
         final isUsb = info.outputType == AudioOutputType.usbDac;
 
-        // Check if stream was downgraded from claimed
-        final isDowngraded = (claimedSampleRate != sampleRateStr && claimedSampleRate.isNotEmpty && claimedSampleRate != '44.1 kHz') ||
-            (claimedBitDepth != bitDepthStr && claimedBitDepth.isNotEmpty && claimedBitDepth != '16-bit');
-
         final sampleRateHzVal = _parseSampleRateHz(sampleRateStr);
+        final claimedSampleRateHz = _parseSampleRateHz(claimedSampleRate);
+
+        // Check if stream was downgraded from claimed (compare numerically so "48 kHz" == "48.0 kHz")
+        final sampleRateChanged = claimedSampleRate.isNotEmpty &&
+            (claimedSampleRateHz - 44100.0).abs() > 1.0 &&
+            (claimedSampleRateHz - sampleRateHzVal).abs() > 1.0;
+        final bitDepthChanged = claimedBitDepth.isNotEmpty &&
+            claimedBitDepth != '16-bit' &&
+            claimedBitDepth != bitDepthStr;
+        final isDowngraded = sampleRateChanged || bitDepthChanged;
 
         Color verdictColor = const Color(0xFF30D158);
         String verdictPillText = 'BIT-EXACT UNTOUCHED';

@@ -1176,9 +1176,12 @@ class FlacSearchNotifier extends Notifier<FlacSearchState> {
       },
       onError: (e) {
         print('[FlacSearch] Resolve error: $e');
+        timeoutTimer?.cancel();
+        state = state.copyWith(isLoading: false);
         if (!completer.isCompleted) completer.complete(null);
       },
       onDone: () {
+        timeoutTimer?.cancel();
         state = state.copyWith(isLoading: false);
         if (!completer.isCompleted) {
           if (state.results.isEmpty) {
@@ -1196,12 +1199,13 @@ class FlacSearchNotifier extends Notifier<FlacSearchState> {
       },
     );
 
-    // Timeout: After 5 seconds, if we haven't found a "good" match,
+    // Timeout: After 3 seconds, if we haven't found a "good" match,
     // prefer selecting any Tidal result found so far.
     timeoutTimer = Timer(const Duration(seconds: 3), () {
       if (!completer.isCompleted) {
         print('[FlacSearch] Direct resolve timeout, looking for fallbacks');
         if (state.results.isEmpty) {
+          state = state.copyWith(isLoading: false);
           completer.complete(null);
           return;
         }

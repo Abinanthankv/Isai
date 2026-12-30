@@ -190,8 +190,17 @@ class AudioFxPlugin(flutterEngine: FlutterEngine) {
     private fun setEqualizerEnabled(enabled: Boolean) {
         val d = dynamics
         if (d != null) {
-            for (ch in 0 until dynamicsChannelCount) {
-                d.getPreEqByChannelIndex(ch).setEnabled(enabled)
+            try {
+                for (ch in 0 until dynamicsChannelCount) {
+                    val eq = d.getPreEqByChannelIndex(ch)
+                    eq.isEnabled = enabled
+                    d.setPreEqByChannelIndex(ch, eq)
+                }
+                d.enabled = enabled || (0 until dynamicsChannelCount).any {
+                    d.getLimiterByChannelIndex(it).isEnabled
+                }
+            } catch (_: Exception) {
+                // Ignore
             }
             return
         }
@@ -205,16 +214,31 @@ class AudioFxPlugin(flutterEngine: FlutterEngine) {
     /** Toggle the limiter stage (only available with DynamicsProcessing). */
     private fun setLimiterEnabled(enabled: Boolean) {
         val d = dynamics ?: return
-        for (ch in 0 until dynamicsChannelCount) {
-            d.getLimiterByChannelIndex(ch).setEnabled(enabled)
+        try {
+            for (ch in 0 until dynamicsChannelCount) {
+                val limiter = d.getLimiterByChannelIndex(ch)
+                limiter.isEnabled = enabled
+                d.setLimiterByChannelIndex(ch, limiter)
+            }
+            d.enabled = enabled || (0 until dynamicsChannelCount).any {
+                d.getPreEqByChannelIndex(it).isEnabled
+            }
+        } catch (_: Exception) {
+            // Ignore
         }
     }
 
     /** Live update of the limiter threshold in dB. */
     private fun setLimiterThreshold(thresholdDb: Double) {
         val d = dynamics ?: return
-        for (ch in 0 until dynamicsChannelCount) {
-            d.getLimiterByChannelIndex(ch).setThreshold(thresholdDb.toFloat())
+        try {
+            for (ch in 0 until dynamicsChannelCount) {
+                val limiter = d.getLimiterByChannelIndex(ch)
+                limiter.threshold = thresholdDb.toFloat()
+                d.setLimiterByChannelIndex(ch, limiter)
+            }
+        } catch (_: Exception) {
+            // Ignore
         }
     }
 

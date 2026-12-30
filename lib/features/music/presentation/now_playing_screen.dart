@@ -365,6 +365,20 @@ class _NowPlayingContentState extends ConsumerState<NowPlayingContent>
             final repo = getIt<MusicRepository>();
             final trackTitle = meta?.trackName ?? parsed.title;
             final trackArtist = meta?.artistName ?? (parsed.artist.isNotEmpty ? parsed.artist : 'Unknown Artist');
+            final artUrl = meta?.artworkUrlHigh ?? meta?.artworkUrlLow;
+
+            // Immediately show the track in the Mini Player / notification while resolving the stream source.
+            audioHandler.mediaItem.add(MediaItem(
+              id: '${activeFile.torrentId}-${activeFile.id}',
+              title: trackTitle,
+              artist: trackArtist,
+              album: meta?.albumName,
+              artUri: (artUrl != null && artUrl.isNotEmpty) ? Uri.tryParse(artUrl) : null,
+            ));
+            audioHandler.playbackState.add(audioHandler.playbackState.value.copyWith(
+              processingState: AudioProcessingState.loading,
+              playing: false,
+            ));
 
             print('[NowPlayingScreen] Starting concurrent FLAC + YouTube + SoundCloud resolution for $query');
             

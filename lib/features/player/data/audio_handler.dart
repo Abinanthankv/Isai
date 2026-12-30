@@ -1811,6 +1811,11 @@ class MyAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     _isFetchingAudiobookChapters = false;
     getIt<AudiobookRepository>().flushAllPendingBackups();
     await _player.stop();
+    if (!_isMediaKit) {
+      await _playlist.clear();
+    }
+    _originalItems.clear();
+    _linuxIndex = 0;
     mediaItem.add(null);
     queue.add([]);
     playbackState.add(_transformEvent(_player.playbackEvent));
