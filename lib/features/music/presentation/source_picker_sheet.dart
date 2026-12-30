@@ -54,7 +54,7 @@ class _SourcePickerSheetState extends ConsumerState<SourcePickerSheet> {
     final cleanT = StringUtils.unescapeHtml(widget.track.trackName);
     final cleanA = StringUtils.unescapeHtml(widget.track.artistName);
     final query = '$cleanA $cleanT'.trim();
-    ref.read(flacSearchProvider.notifier).search(query, force: force);
+    ref.read(flacSearchProvider.notifier).search(query, force: force, includeAll: true);
 
     if (mounted) {
       setState(() {

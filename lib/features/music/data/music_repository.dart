@@ -47,7 +47,7 @@ abstract class MusicRepository {
   Future<bool> addWebDownload(String url);
   Future<String?> getArtistImage(String artistName, {bool highRes = true, String? artistUrl});
   Future<List<ScraperResult>> searchFLAC(String query);
-  Stream<ScraperResult> searchFLACStream(String query);
+  Stream<ScraperResult> searchFLACStream(String query, {bool includeAll = false});
   Future<List<ItunesTrack>> getTopArtists();
   Future<void> recordPlayback(TorBoxFile file, ItunesMeta? meta, {String? artworkUrlLow, String? artworkUrlHigh, int? duration});
   Future<List<DbPlaybackHistory>> getRecentTracks();
@@ -1367,7 +1367,7 @@ class MusicRepositoryImpl implements MusicRepository {
   }
 
   @override
-  Stream<ScraperResult> searchFLACStream(String query) async* {
+  Stream<ScraperResult> searchFLACStream(String query, {bool includeAll = false}) async* {
     print('[MusicRepository] Beginning searchFLACStream for: "$query"');
     
     // 1. Addons first (sorted by user priority from Addon Manager)
@@ -1415,7 +1415,7 @@ class MusicRepositoryImpl implements MusicRepository {
             yield result;
           }
           // Break so we don't query secondary addons if the higher-priority addon returned links
-          break;
+          if (!includeAll) break;
         } else {
           print('[MusicRepository] Scraper ${scraper.name} returned no results. Falling back to next addon...');
         }

@@ -1088,10 +1088,10 @@ class FlacSearchNotifier extends Notifier<FlacSearchState> {
     _cache.clear();
   }
 
-  Future<void> search(String query, {bool force = false}) async {
+  Future<void> search(String query, {bool force = false, bool includeAll = false}) async {
     if (query.isEmpty) return;
     
-    final normalizedQuery = query.toLowerCase().trim();
+    final normalizedQuery = includeAll ? '${query.toLowerCase().trim()}__all' : query.toLowerCase().trim();
     if (!force && _cache.containsKey(normalizedQuery)) {
       state = state.copyWith(
         results: _cache[normalizedQuery],
@@ -1112,7 +1112,7 @@ class FlacSearchNotifier extends Notifier<FlacSearchState> {
 
     final List<ScraperResult> tempResults = [];
 
-    _searchSubscription = _repo.searchFLACStream(query).listen(
+    _searchSubscription = _repo.searchFLACStream(query, includeAll: includeAll).listen(
       (result) {
         tempResults.add(result);
         state = state.copyWith(results: [...state.results, result]);

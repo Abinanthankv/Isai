@@ -23,6 +23,7 @@ import '../../../core/utils/app_haptics.dart';
 import '../utils/filename_parser.dart';
 import 'player_visuals.dart';
 import 'share_card_widget.dart';
+import 'lyrics_share_screen.dart';
 import '../../music/data/music_models.dart';
 import '../../music/data/music_repository.dart';
 import 'package:isai/core/theme/apple_music_theme.dart';
@@ -3127,6 +3128,55 @@ class _NowPlayingContentState extends ConsumerState<NowPlayingContent>
     );
   }
 
+  void _openLyricsShareScreen(
+    String displayTitle,
+    String displayArtist,
+    String displayArtwork,
+  ) {
+    final lyrics = ref.read(lyricsProvider).lyrics;
+    if (lyrics == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No lyrics available to share yet.')),
+      );
+      return;
+    }
+
+    final List<String> lines;
+    if (lyrics.hasSynced && lyrics.syncedLines.isNotEmpty) {
+      lines = lyrics.syncedLines
+          .map((l) => l.text.trim())
+          .where((l) => l.isNotEmpty)
+          .toList();
+    } else if (lyrics.plainLyrics != null && lyrics.plainLyrics!.trim().isNotEmpty) {
+      lines = lyrics.plainLyrics!
+          .split('\n')
+          .map((l) => l.trim())
+          .where((l) => l.isNotEmpty)
+          .toList();
+    } else {
+      lines = const [];
+    }
+
+    if (lines.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No lyrics available to share yet.')),
+      );
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => LyricsShareScreen(
+          title: displayTitle,
+          artist: displayArtist,
+          artworkUrl: displayArtwork.isNotEmpty ? displayArtwork : null,
+          lines: lines,
+        ),
+      ),
+    );
+  }
+
   Widget _buildLyricsToggledLayout(
     bool hasArtwork,
     String displayArtwork,
@@ -3187,6 +3237,23 @@ class _NowPlayingContentState extends ConsumerState<NowPlayingContent>
                 ),
               ),
               const SizedBox(width: 12),
+              GestureDetector(
+                onTap: () => _openLyricsShareScreen(
+                  displayTitle,
+                  displayArtist,
+                  displayArtwork,
+                ),
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.08),
+                  ),
+                  child: const Icon(Icons.ios_share_rounded, color: Colors.white, size: 18),
+                ),
+              ),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: () => setState(() => _showLyrics = false),
                 child: Container(

@@ -20,6 +20,7 @@ import 'lastfm_settings_screen.dart';
 import 'eclipse_screen.dart';
 import 'package:dio/dio.dart';
 import 'package:isai/core/updater/app_updater.dart';
+import '../../../core/utils/responsive.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -80,9 +81,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
     final themeMode = ref.watch(themeProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final cardBgColor = isDark ? const Color(0xFF18181A) : Colors.white;
+    final colorScheme = Theme.of(context).colorScheme;
+    final cardBgColor = colorScheme.surfaceContainerLow;
     final cardBorder = Border.all(
-      color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.08),
+      color: colorScheme.outlineVariant.withValues(alpha: isDark ? 0.35 : 0.55),
       width: 1,
     );
 
@@ -117,8 +119,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
     final showChangelog = _matchesSearch('Changelog', 'View release notes');
     final showAboutSection = showVersion || showChangelog;
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isWide = screenWidth >= 720;
+    final isWide = Responsive.isWide(context);
 
     if (isWide) {
       return _buildWideLayout(
@@ -285,15 +286,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
         children: [
           // Left Sidebar Pane
           SizedBox(
-            width: 320,
+            width: (context.screenWidth * 0.32).clamp(280.0, 340.0),
             child: Container(
               decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF141416).withValues(alpha: 0.7)
-                    : const Color(0xFFF7F7FA).withValues(alpha: 0.8),
+                color: Theme.of(context).colorScheme.surfaceContainerLowest.withValues(alpha: isDark ? 0.78 : 0.88),
                 border: Border(
                   right: BorderSide(
-                    color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.08),
+                    color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: isDark ? 0.35 : 0.55),
                     width: 1,
                   ),
                 ),
