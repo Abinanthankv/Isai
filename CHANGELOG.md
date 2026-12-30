@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.0.18.6] - December 2026
+
+### Added
+- **Spotify-Inspired Lyrics Share Card**: Select multiple lines from synced or plain lyrics right from the expanded lyrics screen in Now Playing, customize the card with vibrant color themes (Charcoal, Crimson, Forest, Indigo, Teal, Sunset, Cream), preview it live, and share as a high-resolution PNG image (with plain-text fallback).
+- **Show All Enabled Addons in Choose Source**: The Choose Source sheet (both from Now Playing and track actions) now loads and displays results from every enabled addon in priority order, while automatic playback still starts immediately from your primary addon.
+- **Centralized Responsive Layout System**: Added a unified Material 3 responsive utility (`Responsive`) for consistent breakpoints, grid column counts, horizontal padding, and safe global text scaling across phones, tablets, and desktops.
+
+### Improved
+- **Material 3 Settings Refresh**: Updated the Settings screen with Material 3 tonal surface colors, cleaner borders that adapt to light/dark/dynamic themes, and a dynamically scaled wide-screen sidebar.
+- **Smoother, Offline-Resilient Search**: Eliminated typing lag caused by unnecessary full-screen rebuilds on every keystroke, added stale-request cancellation and error recovery so search never gets stuck spinning, and replaced the hard offline blocker with a compact banner so you can always retry or jump to Downloads.
+- **Network Reliability**: Added default timeouts and automatic retry with backoff for transient GET/HEAD failures, plus initial connectivity state detection on app startup.
+
+### Fixed
+- **Nebula & Eclipse Addon 403 Errors**: Added the `Isai-Eclipse/1.0` `User-Agent` header on Eclipse addon manifest, search, and stream requests so addons that block Dart's default User-Agent (like Nebula) work smoothly.
+- **Android Build Compatibility**: Upgraded Gradle wrapper (`9.3.1`), Android Gradle Plugin (`9.1.1`), Kotlin `compilerOptions` DSL, `compileSdk` alignment for subprojects (fixing `:audiotags`), `packaging.jniLibs.useLegacyPackaging`, and updated dependencies (`file_picker`, `share_plus`, `archive`, `injectable`, `sqlite3`) for modern Flutter builds.
+
 ## [1.0.18] - September 2026
 
 ### Added

@@ -4464,7 +4464,7 @@ class _SourceSheetState extends ConsumerState<_SourceSheet> {
     
     // 2. Trigger FLAC search
     final query = '${widget.artist} ${widget.title}'.trim();
-    ref.read(flacSearchProvider.notifier).search(query, force: force);
+    ref.read(flacSearchProvider.notifier).search(query, force: force, includeAll: true);
 
     if (mounted) {
       setState(() {

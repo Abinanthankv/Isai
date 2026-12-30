@@ -782,6 +782,8 @@ class PluginManager {
     final Map<String, String> headers = {'Cache-Control': 'no-cache'};
     if (_isLastWave(null, manifestUrl)) {
       headers.addAll(_buildLastWaveHeaders(manifestUrl, intent: 'search'));
+    } else {
+      headers['User-Agent'] = 'Isai-Eclipse/1.0';
     }
 
     final response = await _dio.get<String>(
@@ -862,6 +864,8 @@ class PluginManager {
       final Map<String, String> headers = {};
       if (isLW) {
         headers.addAll(_buildLastWaveHeaders(searchUrl, intent: 'search'));
+      } else {
+        headers['User-Agent'] = 'Isai-Eclipse/1.0';
       }
 
       final response = await _dio.get<String>(
@@ -925,6 +929,8 @@ class PluginManager {
       final Map<String, String> headers = {};
       if (isLW) {
         headers.addAll(_buildLastWaveHeaders(streamUrl, intent: 'stream'));
+      } else {
+        headers['User-Agent'] = 'Isai-Eclipse/1.0';
       }
 
       final response = await _dio.get<String>(

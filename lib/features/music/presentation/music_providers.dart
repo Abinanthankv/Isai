@@ -1162,7 +1162,7 @@ class FlacSearchNotifier extends Notifier<FlacSearchState> {
     // Fallback: If no "good" match found, we'll pick the first one after a timeout
     Timer? timeoutTimer;
 
-    _searchSubscription = _repo.searchFLACStream(query).listen(
+    _searchSubscription = _repo.searchFLACStream(query, includeAll: true).listen(
       (result) {
         final updatedResults = [...state.results, result];
         _cache[normalizedQuery] = updatedResults;
