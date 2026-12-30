@@ -29,6 +29,10 @@ subprojects {
                 if (android.namespace == null) {
                     android.namespace = "com.isai.music.${project.name.replace("-", "_")}"
                 }
+                val currentCompileSdk = android.compileSdkVersion?.removePrefix("android-")?.toIntOrNull()
+                if (currentCompileSdk != null && currentCompileSdk < 36) {
+                    android.compileSdkVersion(36)
+                }
             } catch (e: Exception) {}
         }
     }
