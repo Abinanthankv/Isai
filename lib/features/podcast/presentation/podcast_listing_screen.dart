@@ -79,8 +79,8 @@ class _PodcastsSubScreenState extends ConsumerState<PodcastsSubScreen> {
         type: FileType.custom,
         allowedExtensions: ['opml', 'xml'],
       );
-      if (result != null && result.files.single.path != null) {
-        final file = File(result.files.single.path!);
+      if (result != null && result.isNotEmpty && result.single.path != null) {
+        final file = File(result.single.path!);
         final content = await file.readAsString();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

@@ -380,8 +380,8 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen> {
         allowedExtensions: ['json'],
       );
 
-      if (result != null && result.files.single.path != null) {
-        final path = result.files.single.path!;
+      if (result != null && result.isNotEmpty && result.single.path != null) {
+        final path = result.single.path!;
         final file = File(path);
         final content = await file.readAsString();
 
