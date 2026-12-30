@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../core/utils/app_haptics.dart';
+import '../../../core/utils/responsive.dart';
 import '../../../core/theme/apple_music_components.dart';
 import '../../../core/theme/glassmorphism.dart';
 import '../data/music_models.dart';
@@ -283,14 +284,8 @@ class CategoryDetailScreen extends ConsumerWidget {
     }
   }
 
-  int _gridCrossAxisCount(BuildContext context) {
-    final w = MediaQuery.of(context).size.width;
-    if (w > 1200) return 6;
-    if (w > 900) return 5;
-    if (w > 700) return 4;
-    if (w > 500) return 3;
-    return 2;
-  }
+  int _gridCrossAxisCount(BuildContext context) =>
+      Responsive.gridCrossAxisCount(context);
 }
 
 class _CategorySongTile extends ConsumerStatefulWidget {

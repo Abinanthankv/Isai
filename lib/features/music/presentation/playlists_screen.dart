@@ -1,4 +1,5 @@
 import 'package:isai/core/utils/app_haptics.dart';
+import 'package:isai/core/utils/responsive.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:palette_generator/palette_generator.dart';
@@ -419,14 +420,8 @@ class _PlaylistsScreenState extends ConsumerState<PlaylistsScreen> {
     }
   }
 
-  int _gridCrossAxisCount(BuildContext context) {
-    final w = MediaQuery.of(context).size.width;
-    if (w > 1200) return 6;
-    if (w > 900) return 5;
-    if (w > 700) return 4;
-    if (w > 500) return 3;
-    return 2;
-  }
+  int _gridCrossAxisCount(BuildContext context) =>
+      Responsive.gridCrossAxisCount(context);
 }
 
 Future<void> _sharePlaylistHelper(BuildContext context, WidgetRef ref, int playlistId, String playlistName) async {

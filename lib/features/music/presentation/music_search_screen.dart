@@ -1,4 +1,5 @@
 import 'package:isai/core/utils/app_haptics.dart';
+import 'package:isai/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,22 +79,6 @@ class _MusicSearchScreenState extends ConsumerState<MusicSearchScreen> {
     final searchState = ref.watch(musicSearchProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    if (isOffline) {
-      return Scaffold(
-        backgroundColor: isDark ? Colors.black : Colors.white,
-        body: OfflinePlaceholder(
-          title: 'Search Unavailable',
-          message: 'Searching for new music requires an internet connection. Access your downloaded tracks below.',
-          onGoToDownloads: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const DownloadsScreen()),
-            );
-          },
-        ),
-      );
-    }
-
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
@@ -115,10 +100,46 @@ class _MusicSearchScreenState extends ConsumerState<MusicSearchScreen> {
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(Responsive.horizontalPadding(context)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (isOffline)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: isDark ? Colors.orange.withValues(alpha: 0.16) : Colors.orange.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.orange.withValues(alpha: 0.35)),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.wifi_off_rounded, color: Colors.orange, size: 18),
+                              const SizedBox(width: 10),
+                              const Expanded(
+                                child: Text(
+                                  'Offline detected — search will still try when you submit.',
+                                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (_) => const DownloadsScreen()),
+                                  );
+                                },
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                child: const Text('Downloads'),
+                              ),
+                            ],
+                          ),
+                        ),
                       AppleMusicGradientText(
                         text: 'Search',
                         fontSize: 28,
@@ -131,15 +152,18 @@ class _MusicSearchScreenState extends ConsumerState<MusicSearchScreen> {
                         controller: _controller,
                         hintText: 'Search for music...',
                         onChanged: (value) {
-                          setState(() {
-                            _showChips = value.isEmpty;
-                          });
+                          final shouldShow = value.isEmpty;
+                          if (shouldShow != _showChips) {
+                            setState(() => _showChips = shouldShow);
+                          }
                         },
                         onTap: () {
-                          setState(() => _showChips = false);
+                          if (_showChips) {
+                            setState(() => _showChips = false);
+                          }
                         },
                         onSubmitted: (q) {
-                          if (q.isNotEmpty) {
+                          if (q.trim().isNotEmpty) {
                             ref.read(musicSearchProvider.notifier).search(q);
                           }
                         },
@@ -379,14 +403,7 @@ class _MusicSearchScreenState extends ConsumerState<MusicSearchScreen> {
     ref.read(musicSearchProvider.notifier).search(query);
   }
 
-  int _gridCrossAxisCount() {
-    final w = MediaQuery.of(context).size.width;
-    if (w > 1200) return 6;
-    if (w > 900) return 5;
-    if (w > 700) return 4;
-    if (w > 500) return 3;
-    return 2;
-  }
+  int _gridCrossAxisCount() => Responsive.gridCrossAxisCount(context);
 }
 
 class _FlacResultTile extends ConsumerWidget {

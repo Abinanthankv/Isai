@@ -793,6 +793,8 @@ class MusicSearchState {
 
 class MusicSearchNotifier extends Notifier<MusicSearchState> {
   late final MusicRepository _repo;
+  int _searchToken = 0;
+
   @override
   MusicSearchState build() {
     _repo = getIt<MusicRepository>();
@@ -807,21 +809,30 @@ class MusicSearchNotifier extends Notifier<MusicSearchState> {
   }
 
   Future<void> search(String query) async {
-    if (query.isEmpty) return;
-    state = state.copyWith(isLoading: true, query: query, tracks: []);
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return;
 
-    List<ItunesTrack> tracks;
-    if (state.searchMode == 'albums') {
-      tracks = await _repo.searchItunesAlbums(query);
-    } else if (state.searchMode == 'artists') {
-      tracks = await _repo.searchItunesArtists(query);
-    } else {
-      tracks = await _repo.searchItunes(query);
+    final token = ++_searchToken;
+    state = state.copyWith(isLoading: true, query: trimmed, tracks: []);
+
+    List<ItunesTrack> tracks = [];
+    try {
+      if (state.searchMode == 'albums') {
+        tracks = await _repo.searchItunesAlbums(trimmed);
+      } else if (state.searchMode == 'artists') {
+        tracks = await _repo.searchItunesArtists(trimmed);
+      } else {
+        tracks = await _repo.searchItunes(trimmed);
+      }
+    } catch (_) {
+      // Fall through to Deezer fallback below instead of leaving isLoading stuck.
     }
+
+    if (token != _searchToken) return;
 
     if (tracks.length < 5) {
       try {
-        final deezerResults = await _repo.searchDeezerMeta(query);
+        final deezerResults = await _repo.searchDeezerMeta(trimmed);
         for (final d in deezerResults) {
           if (d.trackName != null && d.artistName != null) {
             final alreadyExists = tracks.any((t) =>
@@ -842,6 +853,7 @@ class MusicSearchNotifier extends Notifier<MusicSearchState> {
       } catch (_) {}
     }
 
+    if (token != _searchToken) return;
     state = state.copyWith(tracks: tracks, isLoading: false);
   }
 
@@ -2604,14 +2616,20 @@ final cachedTrendingSongsProvider = StateNotifierProvider<CachedTrendingSongsNot
 
 
 // --- Connectivity Provider ---
-final connectivityProvider = StreamProvider<List<ConnectivityResult>>((ref) {
-  return Connectivity().onConnectivityChanged;
+final connectivityProvider = StreamProvider<List<ConnectivityResult>>((ref) async* {
+  final connectivity = Connectivity();
+  try {
+    yield await connectivity.checkConnectivity();
+  } catch (_) {
+    // Fall through to live stream updates if initial check fails.
+  }
+  yield* connectivity.onConnectivityChanged;
 });
 
 final isOfflineProvider = Provider<bool>((ref) {
   final connectivity = ref.watch(connectivityProvider).value;
   if (connectivity == null) return false;
-  return connectivity.contains(ConnectivityResult.none);
+  return connectivity.isEmpty || connectivity.contains(ConnectivityResult.none);
 });
 
 class SelectedRegionNotifier extends Notifier<String> {
