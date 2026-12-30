@@ -2,13 +2,16 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:audio_service/audio_service.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart' show ScaffoldMessenger, SnackBar, SnackBarBehavior, Text;
+import 'package:flutter/material.dart' show MaterialPageRoute, ScaffoldMessenger, SnackBar, SnackBarBehavior, Text;
 
 import 'package:drift/drift.dart' show Value;
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import '../database/database.dart';
 import '../di/injection.dart';
 import '../../features/music/data/itunes_metadata_service.dart';
+import '../../features/music/data/music_models.dart';
+import '../../features/music/presentation/artist_screen.dart';
+import '../../features/music/presentation/album_screen.dart';
 import '../../main.dart';
 
 class ShareHandlerService {
@@ -50,6 +53,45 @@ class ShareHandlerService {
   static Future<void> _handleSharedText(String text) async {
     print("[ShareHandler] Received shared text: $text");
     
+    // Handle custom Isai deep links (isai://artist?name=... or isai://album?name=...&artist=...)
+    final deepLinkRegex = RegExp(r'(isai://[^\s]+)');
+    final deepLinkMatch = deepLinkRegex.firstMatch(text);
+    if (deepLinkMatch != null) {
+      final rawLink = deepLinkMatch.group(0)!;
+      final uri = Uri.tryParse(rawLink);
+      if (uri != null && uri.scheme == 'isai') {
+        if (uri.host == 'artist') {
+          final name = uri.queryParameters['name']?.trim() ?? '';
+          if (name.isNotEmpty) {
+            navigatorKey.currentState?.push(
+              MaterialPageRoute(builder: (_) => ArtistScreen(artistName: name)),
+            );
+            return;
+          }
+        } else if (uri.host == 'album') {
+          final name = uri.queryParameters['name']?.trim() ?? '';
+          final artist = uri.queryParameters['artist']?.trim() ?? '';
+          final artwork = uri.queryParameters['artwork']?.trim() ?? '';
+          if (name.isNotEmpty) {
+            navigatorKey.currentState?.push(
+              MaterialPageRoute(
+                builder: (_) => AlbumScreen(
+                  album: ItunesTrack(
+                    trackId: -name.hashCode.abs(),
+                    trackName: name,
+                    artistName: artist,
+                    collectionName: name,
+                    artworkUrl: artwork,
+                  ),
+                ),
+              ),
+            );
+            return;
+          }
+        }
+      }
+    }
+
     // Extract URL if shared text contains text around URL
     final urlRegex = RegExp(r'(https?://[^\s]+)');
     final match = urlRegex.firstMatch(text);
