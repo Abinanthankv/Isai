@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:isai/core/utils/responsive.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'audiobook_stats_providers.dart';
@@ -75,7 +76,7 @@ class AudiobookStatsScreen extends ConsumerWidget {
               ? SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   child: Container(
-                    height: MediaQuery.of(context).size.height * 0.7,
+                    height: Responsive.sheetHeight(context, 0.7),
                     alignment: Alignment.center,
                     child: _buildEmptyState(context, isDark),
                   ),

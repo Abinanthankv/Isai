@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.0.18.10] - December 2026
+
+### Added
+- **Material 3 Update & Changelog Sheet**: Redesigned the in-app update dialog into a clean Material 3 bottom sheet with a gradient hero banner, version transition pill (`current > latest`), maintainer card, checkmark bullet highlights, inline download progress bar, and pill action buttons.
+- **Clickable Artist & Album Deep Links**: Added a static GitHub Pages redirect (`docs/open.html` and `docs/index.html`) so shared links are clickable `https://` URLs in chat apps and open directly in Isai (with a download fallback).
+- **Instant Mini Player & Now Playing**: Tapping a song now immediately shows its title, artist, and artwork in the Mini Player and notification with a loading state while the stream source resolves in the background.
+
+### Improved
+- **Consistent Responsive UI Across Screens**: Unified the remaining grid column helpers (`audiobook_detail_screen.dart`, `audiobooks_sub_screen.dart`, `library_screen.dart`) on `Responsive.gridCrossAxisCount` and bounded modal sheet heights (`source_picker_sheet.dart`, `metadata_picker_sheet.dart`, `playlist_picker_sheet.dart`, `audiobook_stats_screen.dart`) with `Responsive.sheetHeight`.
+- **Network Reliability Everywhere**: Replaced remaining bare `Dio()` instances across providers, settings, updater, podcasts, share handler, and audio analyzer with `NetworkModule.createAppDio()` (15s timeouts + exponential-backoff retry for transient GET/HEAD failures).
+
+### Fixed
+- **Android Equalizer & Limiter**: Fixed `AudioFxPlugin.kt` so `DynamicsProcessing.enabled` is actually toggled on and modified PreEQ/Limiter stages are written back, making equalizer and limiter effects work properly.
+- **Signal Path Sample Rate Check**: Compared claimed and decoded sample rates numerically in Hz so `48 kHz` and `48.0 kHz` match instead of falsely showing `STREAM DOWNGRADED`.
+- **Stop → Play Duplicate Queue Entry**: Cleared `_playlist`, `_originalItems`, and `_linuxIndex` in `stop()` so resuming playback after stopping from the notification no longer duplicates the previous song.
+- **Infinite Loading When Addons Return Nothing**: Cleared `isLoading` on errors and empty-result timeouts in `resolveDirectFlac`.
+
 ## [1.0.18.6] - December 2026
 
 ### Added

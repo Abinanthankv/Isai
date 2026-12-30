@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:audio_service/audio_service.dart';
 import 'package:dio/dio.dart';
+import 'package:isai/core/network/network_module.dart';
 
 class ChannelStats {
   final double peakDb;
@@ -199,7 +200,7 @@ class RealAudioAnalyzer {
 
     if (rawBytes == null && allowNetworkDownload && audioUri.startsWith('http')) {
       try {
-        final dio = Dio();
+        final dio = NetworkModule.createAppDio();
         final response = await dio.get<ResponseBody>(
           audioUri,
           options: Options(

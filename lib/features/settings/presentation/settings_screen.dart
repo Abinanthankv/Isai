@@ -19,6 +19,7 @@ import 'storage_settings_screen.dart';
 import 'lastfm_settings_screen.dart';
 import 'eclipse_screen.dart';
 import 'package:dio/dio.dart';
+import 'package:isai/core/network/network_module.dart';
 import 'package:isai/core/updater/app_updater.dart';
 import '../../../core/utils/responsive.dart';
 
@@ -1619,7 +1620,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
 
   Future<void> _fetchGithubVersion() async {
     try {
-      final response = await Dio().get('https://api.github.com/repos/Abinanthankv/Isai/releases/latest');
+      final response = await NetworkModule.createAppDio().get('https://api.github.com/repos/Abinanthankv/Isai/releases/latest');
       if (response.statusCode == 200 && response.data != null) {
         final data = response.data as Map<String, dynamic>;
         final tag = data['tag_name']?.toString() ?? '1.0.0';
@@ -1670,7 +1671,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
   Future<String> _fetchChangelog() async {
     if (_changelog.isNotEmpty) return _changelog;
     try {
-      final response = await Dio().get('https://api.github.com/repos/Abinanthankv/Isai/releases/latest');
+      final response = await NetworkModule.createAppDio().get('https://api.github.com/repos/Abinanthankv/Isai/releases/latest');
       if (response.statusCode == 200 && response.data != null) {
         final data = response.data as Map<String, dynamic>;
         final body = data['body']?.toString();
@@ -1682,7 +1683,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
     } catch (_) {}
 
     try {
-      final response = await Dio().get('https://raw.githubusercontent.com/Abinanthankv/Isai/main/CHANGELOG.md');
+      final response = await NetworkModule.createAppDio().get('https://raw.githubusercontent.com/Abinanthankv/Isai/main/CHANGELOG.md');
       if (response.statusCode == 200 && response.data != null) {
         _changelog = response.data.toString();
         return _changelog;

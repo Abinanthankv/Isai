@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:isai/core/utils/responsive.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -217,7 +218,7 @@ class _MetadataPickerSheetState extends ConsumerState<MetadataPickerSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      height: MediaQuery.of(context).size.height * 0.8,
+      height: Responsive.sheetHeight(context, 0.8),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),

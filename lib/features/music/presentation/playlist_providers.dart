@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io' as io;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:isai/core/network/network_module.dart';
 import 'package:isai/main.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 import 'package:drift/drift.dart';
@@ -74,7 +75,7 @@ class PlaylistNotifier extends Notifier<AsyncValue<List<PlaylistWithCount>>> {
       final List<Map<String, dynamic>> parsedTracks = [];
       String? continuation;
 
-      final dio = Dio();
+      final dio = NetworkModule.createAppDio();
       dio.options.headers = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Accept-Language': 'en-US,en;q=0.9',
@@ -148,7 +149,7 @@ class PlaylistNotifier extends Notifier<AsyncValue<List<PlaylistWithCount>>> {
       if (!usedMusicApi) {
         print('[YoutubeImport] Falling back to YouTube web HTML scraping...');
         final cleanUrl = url.replaceAll('music.youtube.com', 'www.youtube.com');
-        final webDio = Dio();
+        final webDio = NetworkModule.createAppDio();
         webDio.options.headers = {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
           'Accept-Language': 'en-US,en;q=0.9',
@@ -309,7 +310,7 @@ class PlaylistNotifier extends Notifier<AsyncValue<List<PlaylistWithCount>>> {
   }
 
   static Future<Map<String, dynamic>?> _fetchYoutubeContinuationPage(String token, {bool useMusicApi = true}) async {
-    final dio = Dio();
+    final dio = NetworkModule.createAppDio();
     final clientName = useMusicApi ? 'WEB_REMIX' : 'WEB';
     final clientVersion = useMusicApi ? '1.20250331.01.00' : '2.20250331.10.00';
     final endpoint = useMusicApi
@@ -497,7 +498,7 @@ class PlaylistNotifier extends Notifier<AsyncValue<List<PlaylistWithCount>>> {
       final playlistIdStr = match.group(1)!;
       print('[SpotifyImport] Extracted playlist ID: $playlistIdStr');
 
-      final dio = Dio();
+      final dio = NetworkModule.createAppDio();
       if (dio.httpClientAdapter is IOHttpClientAdapter) {
         (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
           final client = io.HttpClient();

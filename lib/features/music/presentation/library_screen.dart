@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:isai/core/utils/responsive.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../data/music_models.dart';
@@ -267,14 +268,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
-  int _gridCrossAxisCount() {
-    final width = MediaQuery.of(context).size.width;
-    if (width > 1200) return 6;
-    if (width > 900) return 5;
-    if (width > 700) return 4;
-    if (width > 500) return 3;
-    return 2;
-  }
+  int _gridCrossAxisCount() => Responsive.gridCrossAxisCount(context);
 
   Widget _buildContentSlivers() {
     final recentAsync = ref.watch(recentlyPlayedProvider);
@@ -1213,14 +1207,8 @@ class LibraryAlbumsScreen extends ConsumerWidget {
     );
   }
 
-  int _gridCrossAxisCount(BuildContext context) {
-    final w = MediaQuery.of(context).size.width;
-    if (w > 1200) return 6;
-    if (w > 900) return 5;
-    if (w > 700) return 4;
-    if (w > 500) return 3;
-    return 2;
-  }
+  int _gridCrossAxisCount(BuildContext context) =>
+      Responsive.gridCrossAxisCount(context);
 }
 
 class _LibraryAlbumCard extends ConsumerWidget {

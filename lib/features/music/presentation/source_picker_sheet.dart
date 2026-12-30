@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:isai/core/utils/responsive.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:isai/core/utils/string_utils.dart';
@@ -70,7 +71,7 @@ class _SourcePickerSheetState extends ConsumerState<SourcePickerSheet> {
     final isSearching = flacState.isLoading;
 
     return Container(
-      height: MediaQuery.of(context).size.height * 0.75,
+      height: Responsive.sheetHeight(context, 0.75),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),

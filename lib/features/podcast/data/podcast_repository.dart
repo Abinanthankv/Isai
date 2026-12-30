@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:isai/core/network/network_module.dart';
 import 'package:drift/drift.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
@@ -21,7 +22,7 @@ class PodcastRepository {
   final PodcastApiService _api;
   final Dio _dio;
 
-  PodcastRepository(this._db, this._api) : _dio = Dio();
+  PodcastRepository(this._db, this._api) : _dio = NetworkModule.createAppDio();
 
   // ─── SUBSCRIPTIONS ─────────────────────────────────────────────────────────
 

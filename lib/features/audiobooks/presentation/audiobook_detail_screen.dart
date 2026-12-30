@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:isai/core/utils/responsive.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:path/path.dart' as p;
@@ -3536,14 +3537,8 @@ class _AuthorCatalogScreenState extends ConsumerState<AuthorCatalogScreen> {
     );
   }
 
-  int _responsiveCrossAxisCount(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    if (width > 1200) return 6;
-    if (width > 900) return 5;
-    if (width > 700) return 4;
-    if (width > 500) return 3;
-    return 2;
-  }
+  int _responsiveCrossAxisCount(BuildContext context) =>
+      Responsive.gridCrossAxisCount(context);
 
   Widget _buildGridCard(BuildContext context, AudiobookResult book, ThemeData theme) {
     return GestureDetector(
@@ -3786,14 +3781,8 @@ class _GenreCatalogScreenState extends ConsumerState<GenreCatalogScreen> {
     );
   }
 
-  int _responsiveCrossAxisCount(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    if (width > 1200) return 6;
-    if (width > 900) return 5;
-    if (width > 700) return 4;
-    if (width > 500) return 3;
-    return 2;
-  }
+  int _responsiveCrossAxisCount(BuildContext context) =>
+      Responsive.gridCrossAxisCount(context);
 
   Widget _buildGridCard(BuildContext context, AudiobookResult book, ThemeData theme) {
     return GestureDetector(

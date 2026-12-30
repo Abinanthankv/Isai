@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:dio/dio.dart';
+import 'package:isai/core/network/network_module.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -61,7 +62,7 @@ class AppUpdater {
     }
 
     try {
-      final response = await Dio().get('https://api.github.com/repos/Abinanthankv/Isai/releases/latest');
+      final response = await NetworkModule.createAppDio().get('https://api.github.com/repos/Abinanthankv/Isai/releases/latest');
       loadingOverlay?.remove();
 
       if (response.statusCode == 200 && response.data != null) {
@@ -286,7 +287,7 @@ class _UpdateDialogContentState extends State<_UpdateDialogContent> {
       final apkPath = '${tempDir.path}/${widget.apkName}';
       
       _cancelToken = CancelToken();
-      await Dio().download(
+      await NetworkModule.createAppDio().download(
         widget.downloadUrl,
         apkPath,
         cancelToken: _cancelToken,

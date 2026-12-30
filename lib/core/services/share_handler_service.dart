@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:audio_service/audio_service.dart';
 import 'package:dio/dio.dart';
+import 'package:isai/core/network/network_module.dart';
 import 'package:flutter/material.dart' show MaterialPageRoute, ScaffoldMessenger, SnackBar, SnackBarBehavior, Text;
 
 import 'package:drift/drift.dart' show Value;
@@ -369,7 +370,7 @@ class ShareHandlerService {
   }
 
   static Future<Map<String, dynamic>?> _fetchYoutubeContinuationPage(String token) async {
-    final dio = Dio();
+    final dio = NetworkModule.createAppDio();
     dio.options.headers = {
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
       'Content-Type': 'application/json',

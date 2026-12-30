@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:isai/core/network/network_module.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -3218,7 +3219,7 @@ final isTrackLikedProvider = Provider.family<bool, ({int torrentId, int fileId})
 final selectedJioSaavnLanguageProvider = StateProvider<String>((ref) => 'english');
 
 final jiosaavnFeaturedPlaylistsProvider = FutureProvider.family<List<AppleMusicPlaylist>, String>((ref, language) async {
-  final dio = Dio();
+  final dio = NetworkModule.createAppDio();
   dio.options.headers = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/100.0.0.0 Safari/537.36',
   };
@@ -3265,7 +3266,7 @@ final jiosaavnFeaturedPlaylistsProvider = FutureProvider.family<List<AppleMusicP
 });
 
 final jiosaavnPlaylistTracksProvider = FutureProvider.family<List<ItunesTrack>, String>((ref, playlistUrl) async {
-  final dio = Dio();
+  final dio = NetworkModule.createAppDio();
   dio.options.headers = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/100.0.0.0 Safari/537.36',
   };
@@ -3334,7 +3335,7 @@ final jiosaavnPlaylistTracksProvider = FutureProvider.family<List<ItunesTrack>, 
 final selectedYouTubeChartLanguageProvider = StateProvider<String>((ref) => 'all');
 
 final youtubeRegionalChartsProvider = FutureProvider.family<List<AppleMusicPlaylist>, String>((ref, language) async {
-  final dio = Dio();
+  final dio = NetworkModule.createAppDio();
   dio.options.headers = {
     'Content-Type': 'application/json',
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -3514,7 +3515,7 @@ final youtubePlaylistTracksProvider = FutureProvider.family<List<ItunesTrack>, S
   final browseId = playlistUrl.replaceAll('youtube_playlist:', '');
   final cleanBrowseId = browseId.startsWith('VL') ? browseId : 'VL$browseId';
 
-  final dio = Dio();
+  final dio = NetworkModule.createAppDio();
   dio.options.headers = {
     'Content-Type': 'application/json',
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:isai/core/network/network_module.dart';
 import 'package:xml/xml.dart';
 import 'podcast_models.dart';
 
@@ -317,7 +318,7 @@ class PodcastApiService {
 
   static Future<List<PodcastChapter>> fetchChapters(String chaptersUrl) async {
     try {
-      final res = await Dio().get<Map<String, dynamic>>(
+      final res = await NetworkModule.createAppDio().get<Map<String, dynamic>>(
         chaptersUrl,
         options: Options(
           headers: {'User-Agent': 'Isai-Podcast/1.0'},

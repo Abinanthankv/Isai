@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:isai/core/utils/responsive.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'audiobook_providers.dart';
@@ -967,14 +968,8 @@ class _AudiobooksSubScreenState extends ConsumerState<AudiobooksSubScreen> {
     );
   }
 
-  int _responsiveCrossAxisCount(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    if (width > 1200) return 6;
-    if (width > 900) return 5;
-    if (width > 700) return 4;
-    if (width > 500) return 3;
-    return 2;
-  }
+  int _responsiveCrossAxisCount(BuildContext context) =>
+      Responsive.gridCrossAxisCount(context);
 }
 
 class AudiobookCatalogAllScreen extends ConsumerStatefulWidget {
@@ -1116,14 +1111,8 @@ class _AudiobookCatalogAllScreenState extends ConsumerState<AudiobookCatalogAllS
     );
   }
 
-  int _responsiveCrossAxisCount(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    if (width > 1200) return 6;
-    if (width > 900) return 5;
-    if (width > 700) return 4;
-    if (width > 500) return 3;
-    return 2;
-  }
+  int _responsiveCrossAxisCount(BuildContext context) =>
+      Responsive.gridCrossAxisCount(context);
 
   Widget _buildGridView(List<AudiobookResult> catalog) {
     return GridView.builder(

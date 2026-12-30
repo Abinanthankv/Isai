@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:isai/core/utils/responsive.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../data/music_models.dart';
@@ -120,7 +121,7 @@ class _PlaylistPickerSheetState extends ConsumerState<PlaylistPickerSheet> {
                     }
                     return ConstrainedBox(
                       constraints: BoxConstraints(
-                        maxHeight: MediaQuery.of(context).size.height * 0.35,
+                        maxHeight: Responsive.sheetHeight(context, 0.35, min: 180, max: 420),
                       ),
                       child: ListView.builder(
                         shrinkWrap: true,
