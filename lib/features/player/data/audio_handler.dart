@@ -1821,6 +1821,16 @@ class MyAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     playbackState.add(_transformEvent(_player.playbackEvent));
   }
 
+  /// Immediately updates the active media item and sets loading state so the
+  /// Mini Player and notification appear before stream resolution completes.
+  void emitPendingMediaItem(MediaItem item) {
+    mediaItem.add(item);
+    playbackState.add(playbackState.value.copyWith(
+      processingState: AudioProcessingState.loading,
+      playing: false,
+    ));
+  }
+
   @override
   Future<void> skipToNext() async {
     if (_isCasting) {
