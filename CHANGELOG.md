@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.18.11] - January 2027
+
+### Improved
+- **Much Faster YouTube Playback**: Updated `YoutubeVideoService` to return fast direct InnerTube streams immediately (instead of always falling back to `youtube_explode_dart`), prioritized the `ANDROID_MUSIC` client profile (`7.21.50`), updated `WEB` client version (`2.20261201.01.00`), and added a 30-minute in-memory stream cache for instant replays.
+
+### Removed
+- **Unused YouTube Test Code Cleanup**: Removed 5 unused YouTube test screens/providers (`youtube_test_main.dart`, `youtube_test_screen.dart`, `youtube_now_playing_test_screen.dart`, `youtube_music_now_playing_test_screen.dart`, and `youtube_music_video_provider.dart`).
+
 ## [1.0.18.10] - December 2026
 
 ### Added

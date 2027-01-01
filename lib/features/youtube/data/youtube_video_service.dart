@@ -9,6 +9,20 @@ class YoutubeVideoService {
   static const _innertubeKey = 'AIzaSyB-63vPrdThhKuerbB2N_l7Kwwcxj6yUAc';
   static const _endpoint = 'https://www.youtube.com/youtubei/v1';
 
+  // YouTube Music Android client profile (from bloodytube) — returns direct audio streams without heavy deciphering
+  static const _androidMusicContext = {
+    'clientName': 'ANDROID_MUSIC',
+    'clientVersion': '7.21.50',
+    'androidSdkVersion': 33,
+    'hl': 'en',
+    'gl': 'US',
+    'osName': 'Android',
+    'osVersion': '13',
+    'userAgent': 'com.google.android.apps.youtube.music/7.21.50 (Linux; U; Android 13) gzip',
+    'timeZone': 'UTC',
+    'utcOffsetMinutes': 0,
+  };
+
   static const _androidContext = {
     'clientName': 'ANDROID',
     'clientVersion': '20.10.38',
@@ -49,7 +63,7 @@ class YoutubeVideoService {
 
   static const _webContext = {
     'clientName': 'WEB',
-    'clientVersion': '2.20250331.10.00',
+    'clientVersion': '2.20261201.01.00',
     'hl': 'en',
     'gl': 'US',
     'osName': 'Windows',
@@ -154,17 +168,37 @@ class YoutubeVideoService {
     }
   }
 
+  final Map<String, ({YoutubeVideoInfo info, DateTime cachedAt})> _infoCache = {};
+  static const _cacheTtl = Duration(minutes: 30);
+
   Future<YoutubeVideoInfo?> getVideoInfo(String videoId, {bool preferLibrary = true}) async {
     try {
       final cleanId = videoId.replaceAll(RegExp(r'^https?://.*[?&]v='), '');
 
-      // 1. Proactively run the fast InnerTube request to get metadata
+      // 0. Instant cache hit (0ms) if stream URLs are still fresh
+      final cached = _infoCache[cleanId];
+      if (cached != null && DateTime.now().difference(cached.cachedAt) < _cacheTtl) {
+        print('[YoutubeVideoService] cache hit for $cleanId');
+        return cached.info;
+      }
+
+      // 1. Fast direct InnerTube request
       final innerTubeInfo = await _getVideoInfoInnerTube(cleanId);
+      if (innerTubeInfo != null &&
+          (innerTubeInfo.audioStreams.isNotEmpty || innerTubeInfo.videoStreams.isNotEmpty)) {
+        _infoCache[cleanId] = (info: innerTubeInfo, cachedAt: DateTime.now());
+        print('[YoutubeVideoService] fast InnerTube hit for $cleanId (${innerTubeInfo.audioStreams.length} audio, ${innerTubeInfo.videoStreams.length} video)');
+        return innerTubeInfo;
+      }
 
       print('[YoutubeVideoService] loading deciphered streams via library for $cleanId');
 
-      // 2. Fall back to library to resolve deciphered streams using our pre-fetched metadata
-      return await _getVideoInfoLibrary(cleanId, partialInfo: innerTubeInfo);
+      // 2. Only fall back to youtube_explode_dart if InnerTube returned no direct streams
+      final libInfo = await _getVideoInfoLibrary(cleanId, partialInfo: innerTubeInfo);
+      if (libInfo != null) {
+        _infoCache[cleanId] = (info: libInfo, cachedAt: DateTime.now());
+      }
+      return libInfo;
     } catch (e) {
       print('[YoutubeVideoService] getVideoInfo error: $e');
       return null;
@@ -173,6 +207,7 @@ class YoutubeVideoService {
 
   Future<YoutubeVideoInfo?> _getVideoInfoInnerTube(String videoId) async {
     final clients = [
+      ('ANDROID_MUSIC', _androidMusicContext),
       ('ANDROID', _androidContext),
       ('ANDROID_VR', _androidVrContext),
       ('IOS', _iosContext),
