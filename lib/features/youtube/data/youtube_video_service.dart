@@ -206,33 +206,37 @@ class YoutubeVideoService {
   }
 
   Future<YoutubeVideoInfo?> _getVideoInfoInnerTube(String videoId) async {
+    // Benchmarked against live YouTube InnerTube:
+    // IOS (~91ms, 5 direct audio streams) and ANDROID (~100ms, 6 direct audio + 1 muxed)
+    // work without signatureTimestamp. ANDROID_VR returns 404 and WEB returns UNPLAYABLE.
     final clients = [
-      ('ANDROID_MUSIC', _androidMusicContext),
-      ('ANDROID', _androidContext),
-      ('ANDROID_VR', _androidVrContext),
-      ('IOS', _iosContext),
-      ('WEB', _webContext),
+      ('IOS', _iosContext, false),
+      ('ANDROID', _androidContext, false),
+      ('ANDROID_MUSIC', _androidMusicContext, false),
+      ('WEB', _webContext, true),
     ];
 
     YoutubeVideoInfo? candidateInfo;
 
-    for (final (name, client) in clients) {
+    for (final (name, client, needsTimestamp) in clients) {
       try {
-        final ts = await _fetchSignatureTimestamp();
-        final body = jsonEncode({
+        final payload = <String, dynamic>{
           'videoId': videoId,
           'context': {'client': client},
           'contentCheckOk': true,
           'racyCheckOk': true,
-          'playbackContext': {
+        };
+        if (needsTimestamp) {
+          final ts = await _fetchSignatureTimestamp();
+          payload['playbackContext'] = {
             'contentPlaybackContext': {
               'signatureTimestamp': ts,
               'html5Preference': 'HTML5_PREF_WANTS',
             },
-          },
-        });
+          };
+        }
 
-        final data = await _innertubeRequest('player', body);
+        final data = await _innertubeRequest('player', jsonEncode(payload));
         if (data == null) continue;
 
         final playability = data['playabilityStatus'] as Map?;

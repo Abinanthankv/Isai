@@ -323,27 +323,53 @@ class _UpdateDialogContentState extends State<_UpdateDialogContent> {
     }
   }
 
-  List<String> _parseReleaseHighlights(String raw) {
-    final lines = raw
-        .split('\n')
-        .map((l) => l.trim())
-        .where((l) => l.isNotEmpty)
-        .map((l) => l
-            .replaceFirst(RegExp(r'^[-*•]\s+'), '')
-            .replaceFirst(RegExp(r'^#{1,4}\s+'), '')
-            .replaceAll('**', '')
-            .trim())
-        .where((l) => l.isNotEmpty)
-        .toList();
-    if (lines.isEmpty) return const ['Bug fixes and performance improvements.'];
-    return lines;
+  List<({bool isHeader, String text, String? emoji})> _parseReleaseEntries(String raw) {
+    final entries = <({bool isHeader, String text, String? emoji})>[];
+    for (final rawLine in raw.split('\n')) {
+      final line = rawLine.trim();
+      if (line.isEmpty) continue;
+
+      final headerMatch = RegExp(r'^#{1,4}\s+(.+)$').firstMatch(line);
+      if (headerMatch != null) {
+        final title = headerMatch.group(1)!.replaceAll('**', '').trim();
+        final lower = title.toLowerCase();
+        String emoji = '📝';
+        if (lower.contains('add') || lower.contains('new') || lower.contains('feat')) {
+          emoji = '✨';
+        } else if (lower.contains('fix') || lower.contains('bug')) {
+          emoji = '🐛';
+        } else if (lower.contains('improv') || lower.contains('optim') || lower.contains('perf') || lower.contains('enhanc')) {
+          emoji = '⚡';
+        } else if (lower.contains('remov') || lower.contains('clean') || lower.contains('delet')) {
+          emoji = '🗑️';
+        } else if (lower.contains('chang') || lower.contains('updat')) {
+          emoji = '🔄';
+        } else if (lower.contains('secur')) {
+          emoji = '🔒';
+        }
+        entries.add((isHeader: true, text: title, emoji: emoji));
+        continue;
+      }
+
+      final cleaned = line
+          .replaceFirst(RegExp(r'^[-*•]\s+'), '')
+          .replaceAll('**', '')
+          .trim();
+      if (cleaned.isNotEmpty) {
+        entries.add((isHeader: false, text: cleaned, emoji: null));
+      }
+    }
+    if (entries.isEmpty) {
+      return const [(isHeader: false, text: 'Bug fixes and performance improvements.', emoji: null)];
+    }
+    return entries;
   }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final highlights = _parseReleaseHighlights(widget.releaseNotes);
+    final entries = _parseReleaseEntries(widget.releaseNotes);
     final sizeLabel = widget.fileSizeMb > 0
         ? '${widget.fileSizeMb.toStringAsFixed(1)} MB'
         : widget.versionName;
@@ -643,40 +669,78 @@ class _UpdateDialogContentState extends State<_UpdateDialogContent> {
                           ),
                         ),
                       ],
-                      ...highlights.map(
-                        (line) => Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
+                      ...entries.map((entry) {
+                        if (entry.isHeader) {
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 10, bottom: 8),
+                            child: Row(
+                              children: [
+                                Text(
+                                  entry.emoji ?? '📝',
+                                  style: const TextStyle(fontSize: 15),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  entry.text,
+                                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                        color: colorScheme.primary,
+                                        letterSpacing: -0.1,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+
+                        final colonIndex = entry.text.indexOf(':');
+                        final hasLeadTitle = colonIndex > 0 && colonIndex < 48;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10, left: 4),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Container(
-                                margin: const EdgeInsets.only(top: 2),
-                                width: 20,
-                                height: 20,
+                                margin: const EdgeInsets.only(top: 7),
+                                width: 6,
+                                height: 6,
                                 decoration: BoxDecoration(
-                                  color: colorScheme.primaryContainer,
+                                  color: colorScheme.primary.withValues(alpha: 0.75),
                                   shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.check_rounded,
-                                  size: 13,
-                                  color: colorScheme.primary,
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: Text(
-                                  line,
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                        height: 1.4,
-                                        color: colorScheme.onSurface,
+                                child: hasLeadTitle
+                                    ? Text.rich(
+                                        TextSpan(
+                                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                                height: 1.4,
+                                                color: colorScheme.onSurface,
+                                              ),
+                                          children: [
+                                            TextSpan(
+                                              text: entry.text.substring(0, colonIndex + 1),
+                                              style: const TextStyle(fontWeight: FontWeight.w700),
+                                            ),
+                                            TextSpan(
+                                              text: entry.text.substring(colonIndex + 1),
+                                            ),
+                                          ],
+                                        ),
+                                      )
+                                    : Text(
+                                        entry.text,
+                                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                              height: 1.4,
+                                              color: colorScheme.onSurface,
+                                            ),
                                       ),
-                                ),
                               ),
                             ],
                           ),
-                        ),
-                      ),
+                        );
+                      }),
                     ],
                   ),
                 ),

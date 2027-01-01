@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.18.12] - January 2027
+
+### Added
+- **Categorized Release Notes:** Update dialog now displays section headers with emojis and clean bullet points with bold titles instead of checkmarks.
+
+### Improved
+- **Instant YouTube Playback:** Prioritized the benchmarked `IOS` (~91 ms) and `ANDROID` (~100 ms) InnerTube clients and skipped downloading the YouTube homepage HTML for mobile clients.
+
+### Fixed
+- **Dead YouTube Client Removal:** Removed the `ANDROID_VR` client that returned HTTP 404 and slowed down stream resolution.
+
 ## [1.0.18.11] - January 2027
 
 ### Improved
