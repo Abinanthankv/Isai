@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:isai/core/utils/responsive.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:audio_service/audio_service.dart';
@@ -1101,8 +1102,12 @@ class _PodcastHorizontalRowState extends State<_PodcastHorizontalRow> {
 
   @override
   Widget build(BuildContext context) {
-    const double cardWidth = 158;
-    const double horizontalPadding = 24;
+    final double cardWidth = switch (Responsive.sizeClass(context)) {
+      ScreenSizeClass.compact => 148.0,
+      ScreenSizeClass.medium => 164.0,
+      ScreenSizeClass.expanded || ScreenSizeClass.large => 176.0,
+    };
+    final double horizontalPadding = Responsive.horizontalPadding(context) * 2;
 
     return SizedBox(
       height: 220,

@@ -1,4 +1,5 @@
 import 'package:isai/core/utils/app_haptics.dart';
+import 'package:isai/core/utils/responsive.dart';
 import 'dart:ui';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -36,19 +37,52 @@ import 'discovery_skeletons.dart';
 import 'discovery_cache_manager.dart';
 
 
+double _discoveryCardWidth(BuildContext context) {
+  switch (Responsive.sizeClass(context)) {
+    case ScreenSizeClass.compact:
+      return 148.0;
+    case ScreenSizeClass.medium:
+      return 164.0;
+    case ScreenSizeClass.expanded:
+    case ScreenSizeClass.large:
+      return 176.0;
+  }
+}
+
 class DiscoveryScreen extends ConsumerWidget {
   const DiscoveryScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedRegion = ref.watch(selectedRegionProvider);
     final isOffline = ref.watch(isOfflineProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final selectedTab = ref.watch(discoveryTabProvider);
-    final discoverSettings = ref.watch(settingsProvider);
-    final disabledSections = discoverSettings.disabledDiscoverSections.toSet();
 
-    final enabledSections = discoverSettings.discoverSectionOrder
+    if (isOffline) {
+      return Scaffold(
+        backgroundColor: isDark ? Colors.black : Colors.white,
+        body: OfflinePlaceholder(
+          title: 'No Internet Connection',
+          message: 'Connect to the internet to discover new music, or listen to your downloaded songs.',
+          onGoToDownloads: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const DownloadsScreen()),
+            );
+          },
+        ),
+      );
+    }
+
+    final selectedRegion = ref.watch(selectedRegionProvider);
+    final selectedTab = ref.watch(discoveryTabProvider);
+    final disabledSections = ref.watch(
+      settingsProvider.select((s) => s.disabledDiscoverSections),
+    ).toSet();
+    final discoverSectionOrder = ref.watch(
+      settingsProvider.select((s) => s.discoverSectionOrder),
+    );
+
+    final enabledSections = discoverSectionOrder
         .where((id) => !disabledSections.contains(id))
         .toList();
 
@@ -71,22 +105,6 @@ class DiscoveryScreen extends ConsumerWidget {
     final ytChartsAsync = showYouTubeCharts
         ? ref.watch(youtubeRegionalChartsProvider(selectedYtLanguage))
         : null;
-
-    if (isOffline) {
-      return Scaffold(
-        backgroundColor: isDark ? Colors.black : Colors.white,
-        body: OfflinePlaceholder(
-          title: 'No Internet Connection',
-          message: 'Connect to the internet to discover new music, or listen to your downloaded songs.',
-          onGoToDownloads: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const DownloadsScreen()),
-            );
-          },
-        ),
-      );
-    }
 
     final regionName = RegionPickerSheet.getCountryName(selectedRegion);
 
@@ -498,7 +516,7 @@ class DiscoveryScreen extends ConsumerWidget {
           );
         },
         child: Consumer(builder: (context, ref, _) {
-          final useMaterial3 = ref.watch(settingsProvider).appThemeStyle == 'material3';
+          final useMaterial3 = ref.watch(settingsProvider.select((s) => s.appThemeStyle == 'material3'));
           final gradientColors = useMaterial3
               ? [
                   Theme.of(context).colorScheme.primary,
@@ -650,7 +668,7 @@ class DiscoveryScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+          padding: EdgeInsets.fromLTRB(Responsive.horizontalPadding(context), 16, Responsive.horizontalPadding(context), 8),
           child: Row(
             children: [
               Icon(Icons.public_rounded, color: Theme.of(context).colorScheme.primary, size: 22),
@@ -905,11 +923,11 @@ class DiscoveryScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+              padding: EdgeInsets.fromLTRB(Responsive.horizontalPadding(context), 16, Responsive.horizontalPadding(context), 8),
               child: Row(
                 children: [
                   Consumer(builder: (context, ref, _) {
-                    final useMaterial3 = ref.watch(settingsProvider).appThemeStyle == 'material3';
+                    final useMaterial3 = ref.watch(settingsProvider.select((s) => s.appThemeStyle == 'material3'));
                     final badgeColors = useMaterial3
                         ? [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primary.withOpacity(0.8)]
                         : [Theme.of(context).colorScheme.primary, AppleMusicTheme.primaryPurple];
@@ -1080,7 +1098,7 @@ class DiscoveryScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+              padding: EdgeInsets.fromLTRB(Responsive.horizontalPadding(context), 16, Responsive.horizontalPadding(context), 8),
               child: Row(
                 children: [
                   Icon(Icons.explore_rounded, color: Theme.of(context).colorScheme.primary, size: 22),
@@ -1285,12 +1303,11 @@ class DiscoveryScreen extends ConsumerWidget {
             height: 200,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: Responsive.horizontalPadding(context)),
               itemCount: items.length > 10 ? 10 : items.length,
               itemBuilder: (context, index) {
                 final playlist = items[index];
-                final isFirst = index == 0;
-                final cardWidth = isFirst ? 155.0 : 140.0;
+                final cardWidth = _discoveryCardWidth(context);
 
                 return Padding(
                   padding: const EdgeInsets.only(right: 12),
@@ -1708,7 +1725,7 @@ class DiscoveryScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
+          padding: EdgeInsets.fromLTRB(Responsive.horizontalPadding(context), 16, Responsive.horizontalPadding(context), 8),
           child: Row(
             children: [
               Icon(Icons.queue_music_rounded, color: Theme.of(context).colorScheme.primary, size: 22),
@@ -1893,7 +1910,7 @@ class DiscoveryScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
+          padding: EdgeInsets.fromLTRB(Responsive.horizontalPadding(context), 16, Responsive.horizontalPadding(context), 8),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1993,12 +2010,12 @@ class DiscoveryScreen extends ConsumerWidget {
               }
               return ListView.builder(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: Responsive.horizontalPadding(context)),
                 itemCount: items.length > 10 ? 10 : items.length,
                 itemBuilder: (context, index) {
                   final playlist = items[index];
                   final isFeatured = index == 0;
-                  final cardWidth = isFeatured ? 155.0 : 140.0;
+                  final cardWidth = _discoveryCardWidth(context);
 
                   return Padding(
                     padding: const EdgeInsets.only(right: 12),
@@ -2171,7 +2188,7 @@ class DiscoveryScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
+          padding: EdgeInsets.fromLTRB(Responsive.horizontalPadding(context), 16, Responsive.horizontalPadding(context), 8),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -2269,16 +2286,16 @@ class DiscoveryScreen extends ConsumerWidget {
                   ),
                 );
               }
-              final cardWidth = (MediaQuery.of(context).size.width * 0.42).clamp(150.0, 180.0);
+              final cardWidth = _discoveryCardWidth(context);
               return ListView.builder(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: Responsive.horizontalPadding(context)),
                 itemCount: items.length,
                 itemBuilder: (context, index) {
                   final playlist = items[index];
                   return Container(
                     width: cardWidth,
-                    margin: const EdgeInsets.only(right: 14),
+                    margin: const EdgeInsets.only(right: 12),
                     child: GestureDetector(
                       onTap: () {
                         Navigator.push(

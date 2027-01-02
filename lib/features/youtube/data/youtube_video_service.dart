@@ -236,7 +236,11 @@ class YoutubeVideoService {
           };
         }
 
-        final data = await _innertubeRequest('player', jsonEncode(payload));
+        final data = await _innertubeRequest(
+          'player',
+          jsonEncode(payload),
+          userAgent: client['userAgent'] as String?,
+        );
         if (data == null) continue;
 
         final playability = data['playabilityStatus'] as Map?;
@@ -382,13 +386,20 @@ class YoutubeVideoService {
     }
   }
 
-  Future<Map<String, dynamic>?> _innertubeRequest(String endpoint, String body) async {
+  Future<Map<String, dynamic>?> _innertubeRequest(
+    String endpoint,
+    String body, {
+    String? userAgent,
+  }) async {
     final client = io.HttpClient();
     try {
       final req = await client.postUrl(
         Uri.parse('$_endpoint/$endpoint?key=$_innertubeKey'),
       );
       req.headers.set('Content-Type', 'application/json');
+      if (userAgent != null && userAgent.isNotEmpty) {
+        req.headers.set('User-Agent', userAgent);
+      }
       req.add(utf8.encode(body));
       final resp = await req.close();
       if (resp.statusCode != 200) return null;

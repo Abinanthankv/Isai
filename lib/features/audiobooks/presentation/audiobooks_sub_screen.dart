@@ -141,7 +141,7 @@ class _AudiobooksSubScreenState extends ConsumerState<AudiobooksSubScreen> {
     } else if (searchState.results.isNotEmpty) {
       content.add(
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: Responsive.horizontalPadding(context)),
           child: ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -1133,7 +1133,7 @@ class _AudiobookCatalogAllScreenState extends ConsumerState<AudiobookCatalogAllS
 
   Widget _buildListView(List<AudiobookResult> catalog) {
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: Responsive.horizontalPadding(context)),
       itemCount: catalog.length,
       itemBuilder: (context, index) {
         final book = catalog[index];

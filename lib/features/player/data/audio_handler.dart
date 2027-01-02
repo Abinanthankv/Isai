@@ -3627,6 +3627,21 @@ class MyAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       return cached.url;
     }
     try {
+      final service = YoutubeVideoService();
+      final res = await service.resolveAudioUrlInnerTube(videoId);
+      if (res != null) {
+        _ytUrlCache[videoId] = (
+          url: res.url,
+          expiry: DateTime.now().add(const Duration(hours: 5)),
+          contentLength: null,
+          userAgent: res.userAgent,
+        );
+        return res.url;
+      }
+    } catch (e) {
+      print('[AudioHandler] InnerTube failed for $videoId, trying youtube_explode: $e');
+    }
+    try {
       final manifest = await _yt.videos.streamsClient.getManifest(
         videoId,
         ytClients: _ytClients,
@@ -3643,22 +3658,7 @@ class MyAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       );
       return url;
     } catch (e) {
-      print('[AudioHandler] youtube_explode failed for $videoId: $e');
-      try {
-        final service = YoutubeVideoService();
-        final res = await service.resolveAudioUrlInnerTube(videoId);
-        if (res != null) {
-          _ytUrlCache[videoId] = (
-            url: res.url,
-            expiry: DateTime.now().add(const Duration(hours: 5)),
-            contentLength: null,
-            userAgent: res.userAgent,
-          );
-          return res.url;
-        }
-      } catch (e2) {
-        print('[AudioHandler] All YouTube resolution methods failed for $videoId: $e2');
-      }
+      print('[AudioHandler] All YouTube resolution methods failed for $videoId: $e');
     }
     return null;
   }
@@ -3732,7 +3732,29 @@ class _YouTubeStreamAudioSource extends StreamAudioSource {
     if (_resolvedUrl != null) return;
 
     try {
-      print('[YouTubeSource] Resolving via youtube_explode for $videoId');
+      print('[YouTubeSource] Resolving via fast InnerTube for $videoId');
+      final service = YoutubeVideoService();
+      final res = await service.resolveAudioUrlInnerTube(videoId);
+      if (res != null) {
+        _resolvedUrl = res.url;
+        _contentLength = null;
+
+        // Store in session cache with a 5-hour expiry (YouTube URLs last ~6h)
+        handler._ytUrlCache[videoId] = (
+          url: _resolvedUrl!,
+          expiry: DateTime.now().add(const Duration(hours: 5)),
+          contentLength: _contentLength,
+          userAgent: res.userAgent,
+        );
+        print('[YouTubeSource] Resolved and cached $videoId via InnerTube');
+        return;
+      }
+    } catch (e) {
+      print('[YouTubeSource] InnerTube failed, trying youtube_explode: $e');
+    }
+
+    try {
+      print('[YouTubeSource] Fallback resolving via youtube_explode for $videoId');
       final manifest = await handler._yt.videos.streamsClient.getManifest(
         videoId,
         ytClients: handler._ytClients,
@@ -3749,28 +3771,9 @@ class _YouTubeStreamAudioSource extends StreamAudioSource {
         userAgent: 'com.google.ios.youtube/20.10.4 (iPhone; U; iOS 18.0; en_US)',
       );
       print('[YouTubeSource] Resolved and cached $videoId via youtube_explode');
-    } catch (e) {
-      print('[YouTubeSource] youtube_explode failed, trying InnerTube: $e');
-      try {
-        final service = YoutubeVideoService();
-        final res = await service.resolveAudioUrlInnerTube(videoId);
-        if (res == null) throw Exception('No audio URL from InnerTube');
-
-        _resolvedUrl = res.url;
-        _contentLength = null;
-
-        // Store in session cache with a 5-hour expiry (YouTube URLs last ~6h)
-        handler._ytUrlCache[videoId] = (
-          url: _resolvedUrl!,
-          expiry: DateTime.now().add(const Duration(hours: 5)),
-          contentLength: _contentLength,
-          userAgent: res.userAgent,
-        );
-        print('[YouTubeSource] Resolved and cached $videoId via InnerTube');
-      } catch (e2) {
-        print('[YouTubeSource] All resolution methods failed: $e2');
-        rethrow;
-      }
+    } catch (e2) {
+      print('[YouTubeSource] All resolution methods failed: $e2');
+      rethrow;
     }
   }
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.18.13] - January 2027
+
+### Improved
+- **InnerTube-First YouTube Playback:** Switched `audio_handler.dart` (`_resolveYouTubeUrl` and `_YouTubeStreamSource._resolve`) to use fast direct InnerTube first instead of waiting on `youtube_explode_dart`, and forwarded the matching client `User-Agent` header in every InnerTube request.
+- **Faster Discovery Screen:** Skipped wasted network provider calls when offline and narrowed `settingsProvider` watches with `.select(...)` to avoid unnecessary full-screen rebuilds.
+- **Consistent Discovery Layouts:** Unified card widths (`148` / `164` / `176`), responsive horizontal padding, and tighter section header spacing across Music, Audiobooks, and Podcasts discovery screens.
+
+### Fixed
+- **Global Trends Fallback:** Added a free public Deezer Global Charts fallback in `LastFmService` when Last.fm returns Error 33 (`Pro Required`) or empty results.
+
 ## [1.0.18.12] - January 2027
 
 ### Added

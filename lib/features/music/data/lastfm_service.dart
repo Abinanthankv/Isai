@@ -395,9 +395,28 @@ class LastFmService {
 
       final data = response.data;
       final List<dynamic> artists = data['artists']?['artist'] ?? [];
-      return artists.map(_parseArtist).toList();
+      if (artists.isNotEmpty) {
+        return artists.map(_parseArtist).toList();
+      }
+      print('[LastFmService] chart.gettopartists empty/restricted (error=${data['error']}), falling back to Deezer');
     } catch (e) {
       print('[LastFmService] getGlobalTopArtists error: $e');
+    }
+
+    // Fallback: free public Deezer global chart API (no key required, includes artwork)
+    try {
+      final dzResp = await _dio.get(
+        'https://api.deezer.com/chart/0/artists',
+        queryParameters: {'limit': limit.toString()},
+      );
+      final List<dynamic> dzArtists = dzResp.data['data'] ?? [];
+      return dzArtists.map<Map<String, dynamic>>((a) => {
+        'name': a['name']?.toString() ?? 'Unknown',
+        'image_url': (a['picture_medium'] ?? a['picture'] ?? '').toString(),
+        'listeners': '0',
+      }).toList();
+    } catch (e) {
+      print('[LastFmService] Deezer global top artists fallback error: $e');
       return [];
     }
   }
@@ -414,9 +433,29 @@ class LastFmService {
 
       final data = response.data;
       final List<dynamic> tracks = data['tracks']?['track'] ?? [];
-      return tracks.map(_parseTrack).toList();
+      if (tracks.isNotEmpty) {
+        return tracks.map(_parseTrack).toList();
+      }
+      print('[LastFmService] chart.gettoptracks empty/restricted (error=${data['error']}), falling back to Deezer');
     } catch (e) {
       print('[LastFmService] getGlobalTopTracks error: $e');
+    }
+
+    // Fallback: free public Deezer global chart API (no key required, includes artwork)
+    try {
+      final dzResp = await _dio.get(
+        'https://api.deezer.com/chart/0/tracks',
+        queryParameters: {'limit': limit.toString()},
+      );
+      final List<dynamic> dzTracks = dzResp.data['data'] ?? [];
+      return dzTracks.map<Map<String, dynamic>>((t) => {
+        'name': t['title']?.toString() ?? 'Unknown',
+        'artist': t['artist']?['name']?.toString() ?? 'Unknown',
+        'image_url': (t['album']?['cover_medium'] ?? t['album']?['cover'] ?? '').toString(),
+        'playcount': (t['rank'] ?? 0).toString(),
+      }).toList();
+    } catch (e) {
+      print('[LastFmService] Deezer global top tracks fallback error: $e');
       return [];
     }
   }
